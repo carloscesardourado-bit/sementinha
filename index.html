@@ -1,7 +1,8 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" translate="no">
 <head>
   <meta charset="UTF-8" />
+  <meta name="google" content="notranslate" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Sementinhas da Fé - Portal Infantil Católico</title>
   <meta name="description" content="Um mundo de fé, diversão e descobertas para crianças católicas! Jogos bíblicos, historinhas, santos e orações." />
@@ -521,7 +522,7 @@
           setSelectedOpt(null);
         } else {
           setFinished(true);
-          onComplete('quiz', score, correctInRound);
+          onComplete('quiz', correctInRound.length * 10, correctInRound);
         }
       };
 
@@ -657,7 +658,7 @@
           setAnswered(null);
         } else {
           setFinished(true);
-          onComplete('verdadeiro-falso', score, correctInRound);
+          onComplete('verdadeiro-falso', correctInRound.length * 10, correctInRound);
         }
       };
 
@@ -1024,14 +1025,31 @@
       }, [progress]);
 
       const handleGameComplete = (gameId, earnedStars, newlyMasteredIds = []) => {
-        setProgress((prev) => ({
-          ...prev,
-          stars: prev.stars + earnedStars,
-          completedGames: prev.completedGames.includes(gameId) ? prev.completedGames : [...prev.completedGames, gameId],
-          masteredQuestions: gameId === 'quiz' && newlyMasteredIds.length > 0 ? Array.from(new Set([...(prev.masteredQuestions || []), ...newlyMasteredIds])) : prev.masteredQuestions || [],
-          masteredWhoAmI: gameId === 'quem-sou-eu' && newlyMasteredIds.length > 0 ? Array.from(new Set([...(prev.masteredWhoAmI || []), ...newlyMasteredIds])) : prev.masteredWhoAmI || [],
-          masteredTrueFalse: gameId === 'verdadeiro-falso' && newlyMasteredIds.length > 0 ? Array.from(new Set([...(prev.masteredTrueFalse || []), ...newlyMasteredIds])) : prev.masteredTrueFalse || []
-        }));
+        setProgress((prev) => {
+          const updated = {
+            ...prev,
+            stars: (Number(prev.stars) || 0) + (Number(earnedStars) || 0),
+            completedGames: prev.completedGames.includes(gameId)
+              ? prev.completedGames
+              : [...prev.completedGames, gameId],
+            masteredQuestions:
+              gameId === 'quiz' && newlyMasteredIds.length > 0
+                ? Array.from(new Set([...(prev.masteredQuestions || []), ...newlyMasteredIds]))
+                : prev.masteredQuestions || [],
+            masteredWhoAmI:
+              gameId === 'quem-sou-eu' && newlyMasteredIds.length > 0
+                ? Array.from(new Set([...(prev.masteredWhoAmI || []), ...newlyMasteredIds]))
+                : prev.masteredWhoAmI || [],
+            masteredTrueFalse:
+              gameId === 'verdadeiro-falso' && newlyMasteredIds.length > 0
+                ? Array.from(new Set([...(prev.masteredTrueFalse || []), ...newlyMasteredIds]))
+                : prev.masteredTrueFalse || []
+          };
+          try {
+            localStorage.setItem('sementinhas_progresso', JSON.stringify(updated));
+          } catch {}
+          return updated;
+        });
       };
 
       const openStory = (story) => {
